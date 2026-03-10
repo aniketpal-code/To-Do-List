@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow — To-Do</title>
+  <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- Background blobs -->
+  <div class="bg-blob blob1"></div>
+  <div class="bg-blob blob2"></div>
+  <div class="bg-blob blob3"></div>
+
+  <div class="app">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-icon">✦</span>
+          <span class="logo-text">TaskFlow</span>
+        </div>
+        <div class="date-chip" id="dateChip"></div>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="themeToggle" title="Toggle Theme">
+          <span id="themeIcon">☀</span>
+        </button>
+        <button class="icon-btn" id="clearCompletedBtn" title="Clear Completed">🗑</button>
+      </div>
+    </header>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar">
+      <div class="stat-card" id="statTotal">
+        <span class="stat-num">0</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat-card active-stat" id="statActive">
+        <span class="stat-num">0</span>
+        <span class="stat-label">Active</span>
+      </div>
+      <div class="stat-card" id="statDone">
+        <span class="stat-num">0</span>
+        <span class="stat-label">Done</span>
+      </div>
+      <div class="stat-card" id="statHigh">
+        <span class="stat-num">0</span>
+        <span class="stat-label">High Priority</span>
+      </div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Progress</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- INPUT AREA -->
+    <div class="input-card">
+      <div class="input-row">
+        <input type="text" id="taskInput" class="task-input" placeholder="Add a new task..." maxlength="120"/>
+        <button class="add-btn" id="addBtn">
+          <span>+</span>
+        </button>
+      </div>
+      <div class="input-meta">
+        <div class="meta-group">
+          <label class="meta-label">Priority</label>
+          <div class="priority-pills">
+            <button class="pill pill-low active-pill" data-priority="low">Low</button>
+            <button class="pill pill-med" data-priority="medium">Medium</button>
+            <button class="pill pill-high" data-priority="high">High</button>
+          </div>
+        </div>
+        <div class="meta-group">
+          <label class="meta-label">Category</label>
+          <select class="meta-select" id="categorySelect">
+            <option value="general">📋 General</option>
+            <option value="work">💼 Work</option>
+            <option value="personal">🏠 Personal</option>
+            <option value="health">💪 Health</option>
+            <option value="shopping">🛒 Shopping</option>
+            <option value="study">📚 Study</option>
+          </select>
+        </div>
+        <div class="meta-group">
+          <label class="meta-label">Due Date</label>
+          <input type="date" class="meta-date" id="dueDateInput"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+      <div class="filter-tabs" id="filterTabs">
+        <button class="tab active-tab" data-filter="all">All</button>
+        <button class="tab" data-filter="active">Active</button>
+        <button class="tab" data-filter="completed">Completed</button>
+        <button class="tab" data-filter="high">🔥 High</button>
+        <button class="tab" data-filter="today">📅 Today</button>
+      </div>
+      <div class="sort-wrap">
+        <select class="sort-select" id="sortSelect">
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="priority">Priority</option>
+          <option value="duedate">Due Date</option>
+          <option value="az">A → Z</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="searchInput" class="search-input" placeholder="Search tasks..."/>
+      <button class="search-clear" id="searchClear">✕</button>
+    </div>
+
+    <!-- TASK LIST -->
+    <div class="task-list" id="taskList"></div>
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">✦</div>
+      <div class="empty-title">All clear!</div>
+      <div class="empty-sub">Add a task to get started</div>
+    </div>
+
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Edit Task</span>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <input type="text" class="modal-input" id="modalInput" maxlength="120"/>
+      <div class="modal-meta">
+        <div class="meta-group">
+          <label class="meta-label">Priority</label>
+          <div class="priority-pills" id="modalPriorityPills">
+            <button class="pill pill-low" data-priority="low">Low</button>
+            <button class="pill pill-med" data-priority="medium">Medium</button>
+            <button class="pill pill-high" data-priority="high">High</button>
+          </div>
+        </div>
+        <div class="meta-group">
+          <label class="meta-label">Category</label>
+          <select class="meta-select" id="modalCategory">
+            <option value="general">📋 General</option>
+            <option value="work">💼 Work</option>
+            <option value="personal">🏠 Personal</option>
+            <option value="health">💪 Health</option>
+            <option value="shopping">🛒 Shopping</option>
+            <option value="study">📚 Study</option>
+          </select>
+        </div>
+        <div class="meta-group">
+          <label class="meta-label">Due Date</label>
+          <input type="date" class="meta-date" id="modalDueDate"/>
+        </div>
+        <div class="meta-group full-width">
+          <label class="meta-label">Notes</label>
+          <textarea class="modal-notes" id="modalNotes" placeholder="Add notes..." maxlength="300"></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-cancel" id="modalCancel">Cancel</button>
+        <button class="modal-save" id="modalSave">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
